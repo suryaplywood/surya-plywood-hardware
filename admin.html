@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Surya Plywood & Hardware</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --card: #ffffff;
+      --dark: #1c1917;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    .topbar {
+      background: var(--dark);
+      color: #ffffff;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 { font-size: 1.05rem; }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo-box {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafaf9;
+    }
+
+    .photo-box img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .photo-box img.visible {
+      display: inline-block;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      background: #f5f5f4;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .status.ok { color: var(--green); }
+    .status.err { color: var(--red); }
+
+    /* Product management list */
+    .item-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .item-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #ece7df;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-info h3 {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .item-info p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.in { background: var(--green-bg); color: var(--green); border-color: transparent; }
+    .mini-btn.out { background: var(--red-bg); color: var(--red); border-color: transparent; }
+    .mini-btn.del { color: var(--red); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 520px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="admin-title">Surya Plywood & Hardware — Admin</h1>
+    <div class="topbar-actions">
+      <a class="btn-sm" href="index.html">View Shop</a>
+      <button type="button" class="btn-sm hidden" id="logout-btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Shown if config.js doesn't have Supabase keys yet -->
+    <section class="panel hidden" id="setup-panel">
+      <h2>Connect Supabase First</h2>
+      <p style="color: var(--muted); font-size: 0.92rem; line-height: 1.6;">
+        Open <strong>config.js</strong> in VS Code and paste your free <strong>supabaseUrl</strong> and <strong>supabaseAnonKey</strong> to activate live photo uploads and login.
+      </p>
+    </section>
+
+    <!-- Login Card -->
+    <section class="panel hidden" id="login-panel">
+      <h2>Shop Owner Login</h2>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" required placeholder="uncle@example.com" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+        <div class="status" id="login-status"></div>
+      </form>
+    </section>
+
+    <!-- Main Dashboard (visible after login) -->
+    <div class="hidden" id="dashboard">
+      <section class="panel">
+        <h2 id="form-heading">Add New Product</h2>
+        <form id="product-form">
+          <div class="field">
+            <label>Product Photo (from Phone Gallery or Camera)</label>
+            <label class="photo-box" for="p-image">
+              <div id="photo-label">Tap to choose or take a photo</div>
+              <input type="file" id="p-image" accept="image/*" style="display: none;" />
+              <img id="photo-preview" alt="Preview" />
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="p-name">Product Name</label>
+            <input type="text" id="p-name" required placeholder="e.g., BWP Marine Plywood 19mm" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="p-category">Category</label>
+              <select id="p-category"></select>
+            </div>
+            <div class="field">
+              <label for="p-price">Price (₹)</label>
+              <input type="number" id="p-price" min="0" step="0.01" required placeholder="e.g., 1250" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="p-unit">Sold Per (Unit)</label>
+            <select id="p-unit">
+              <option value="piece">piece</option>
+              <option value="sq.ft">sq.ft</option>
+              <option value="sheet">sheet</option>
+              <option value="set">set</option>
+              <option value="pair">pair</option>
+              <option value="box">box</option>
+              <option value="kg">kg</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="p-desc">Details / Size / Brand (Optional)</label>
+            <textarea id="p-desc" rows="3" placeholder="e.g., 8x4 ft, waterproof grade, 10-year warranty..."></textarea>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="p-stock" checked />
+            Available in Shop (In Stock)
+          </label>
+
+          <button type="submit" class="btn-primary" id="save-btn">Publish Product</button>
+          <button type="button" class="btn-secondary hidden" id="cancel-edit-btn">Cancel Editing</button>
+          <div class="status" id="form-status"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
+          <h2 style="margin: 0;">Uploaded Products (<span id="prod-count">0</span>)</h2>
+          <input type="search" id="admin-search" placeholder="Filter items..." style="padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.85rem;" />
+        </div>
+        <div id="admin-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const cfg = window.SHOP_CONFIG || {};
+    document.getElementById("admin-title").textContent = `${cfg.shopName || "Shop"} — Admin`;
+
+    const setupPanel = document.getElementById("setup-panel");
+    const loginPanel = document.getElementById("login-panel");
+    const dashboard = document.getElementById("dashboard");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const catSelect = document.getElementById("p-category");
+    (cfg.categories || ["Plywood & Boards", "Hardware", "Furniture"]).forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catSelect.appendChild(opt);
+    });
+
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+      setupPanel.classList.remove("hidden");
+    } else {
+      const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      let products = [];
+      let editingId = null;
+      let existingImageUrl = "";
+
+      const loginForm = document.getElementById("login-form");
+      const loginStatus = document.getElementById("login-status");
+      const productForm = document.getElementById("product-form");
+      const formStatus = document.getElementById("form-status");
+      const saveBtn = document.getElementById("save-btn");
+      const cancelEditBtn = document.getElementById("cancel-edit-btn");
+      const photoInput = document.getElementById("p-image");
+      const photoPreview = document.getElementById("photo-preview");
+      const photoLabel = document.getElementById("photo-label");
+
+      // Compress mobile photos before upload so storage stays fast and free
+      function compressImage(file, maxWidth = 1000, quality = 0.8) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxWidth / img.width);
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.toBlob(
+                (blob) => (blob ? resolve(blob) : reject(new Error("Compression failed"))),
+                "image/jpeg",
+                quality
+              );
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      photoInput.addEventListener("change", () => {
+        const file = photoInput.files[0];
+        if (!file) return;
+        photoPreview.src = URL.createObjectURL(file);
+        photoPreview.classList.add("visible");
+        photoLabel.textContent = `Selected: ${file.name}`;
+      });
+
+      function setFormStatus(msg, isError = false) {
+        formStatus.textContent = msg;
+        formStatus.className = `status ${isError ? "err" : "ok"}`;
+      }
+
+      function resetForm() {
+        editingId = null;
+        existingImageUrl = "";
+        productForm.reset();
+        document.getElementById("p-stock").checked = true;
+        document.getElementById("form-heading").textContent = "Add New Product";
+        saveBtn.textContent = "Publish Product";
+        cancelEditBtn.classList.add("hidden");
+        photoPreview.classList.remove("visible");
+        photoPreview.src = "";
+        photoLabel.textContent = "Tap to choose or take a photo";
+      }
+
+      cancelEditBtn.addEventListener("click", () => {
+        resetForm();
+        setFormStatus("");
+      });
+
+      async function checkSession() {
+        const { data } = await db.auth.getSession();
+        if (data.session) {
+          loginPanel.classList.add("hidden");
+          dashboard.classList.remove("hidden");
+          logoutBtn.classList.remove("hidden");
+          loadAdminProducts();
+        } else {
+          loginPanel.classList.remove("hidden");
+          dashboard.classList.add("hidden");
+          logoutBtn.classList.add("hidden");
+        }
+      }
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginStatus.textContent = "Signing in...";
+        loginStatus.className = "status";
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+
+        const { error } = await db.auth.signInWithPassword({ email, password });
+        if (error) {
+          loginStatus.textContent = error.message;
+          loginStatus.className = "status err";
+        } else {
+          loginStatus.textContent = "";
+          checkSession();
+        }
+      });
+
+      logoutBtn.addEventListener("click", async () => {
+        await db.auth.signOut();
+        checkSession();
+      });
+
+      async function loadAdminProducts() {
+        const { data, error } = await db
+          .from("products")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (error) {
+          setFormStatus("Failed to load products: " + error.message, true);
+          return;
+        }
+        products = data || [];
+        renderAdminList();
+      }
+
+      function renderAdminList() {
+        const q = document.getElementById("admin-search").value.trim().toLowerCase();
+        const listEl = document.getElementById("admin-list");
+        const filtered = products.filter(
+          (p) =>
+            !q ||
+            (p.name || "").toLowerCase().includes(q) ||
+            (p.category || "").toLowerCase().includes(q)
+        );
+        document.getElementById("prod-count").textContent = filtered.length;
+        listEl.innerHTML = "";
+
+        if (!filtered.length) {
+          listEl.innerHTML = `<p style="color: var(--muted); padding: 16px 0;">No products uploaded yet.</p>`;
+          return;
+        }
+
+        filtered.forEach((p) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const img = document.createElement("img");
+          img.className = "item-thumb";
+          img.alt = p.name;
+          if (p.image_url) img.src = p.image_url;
+
+          const info = document.createElement("div");
+          info.className = "item-info";
+
+          const h3 = document.createElement("h3");
+          h3.textContent = p.name;
+
+          const meta = document.createElement("p");
+          meta.textContent = `₹${Number(p.price).toLocaleString("en-IN")} / ${p.unit} · ${p.category}`;
+
+          const acts = document.createElement("div");
+          acts.className = "item-actions";
+
+          const stockBtn = document.createElement("button");
+          stockBtn.type = "button";
+          stockBtn.className = `mini-btn ${p.in_stock ? "in" : "out"}`;
+          stockBtn.textContent = p.in_stock ? "In Stock" : "Out of Stock";
+          stockBtn.addEventListener("click", async () => {
+            await db.from("products").update({ in_stock: !p.in_stock }).eq("id", p.id);
+            loadAdminProducts();
+          });
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "mini-btn";
+          editBtn.textContent = "Edit";
+          editBtn.addEventListener("click", () => {
+            editingId = p.id;
+            existingImageUrl = p.image_url || "";
+            document.getElementById("p-name").value = p.name;
+            document.getElementById("p-category").value = p.category;
+            document.getElementById("p-price").value = p.price;
+            document.getElementById("p-unit").value = p.unit;
+            document.getElementById("p-desc").value = p.description || "";
+            document.getElementById("p-stock").checked = Boolean(p.in_stock);
+            document.getElementById("form-heading").textContent = "Edit Product";
+            saveBtn.textContent = "Update Product";
+            cancelEditBtn.classList.remove("hidden");
+            if (existingImageUrl) {
+              photoPreview.src = existingImageUrl;
+              photoPreview.classList.add("visible");
+              photoLabel.textContent = "Tap to replace photo (optional)";
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn del";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm(`Delete "${p.name}"?`)) return;
+            await db.from("products").delete().eq("id", p.id);
+            loadAdminProducts();
+          });
+
+          acts.append(stockBtn, editBtn, delBtn);
+          info.append(h3, meta, acts);
+          row.append(img, info);
+          listEl.appendChild(row);
+        });
+      }
+
+      document.getElementById("admin-search").addEventListener("input", renderAdminList);
+
+      productForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        saveBtn.disabled = true;
+        setFormStatus("Saving product...");
+
+        try {
+          let imageUrl = existingImageUrl;
+          const file = photoInput.files[0];
+
+          if (file) {
+            setFormStatus("Compressing and uploading photo...");
+            const compressed = await compressImage(file);
+            const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+            const { error: uploadErr } = await db.storage
+              .from("product-images")
+              .upload(fileName, compressed, { contentType: "image/jpeg" });
+            if (uploadErr) throw uploadErr;
+
+            const { data: urlData } = db.storage.from("product-images").getPublicUrl(fileName);
+            imageUrl = urlData.publicUrl;
+          }
+
+          const payload = {
+            name: document.getElementById("p-name").value.trim(),
+            category: document.getElementById("p-category").value,
+            price: Number(document.getElementById("p-price").value),
+            unit: document.getElementById("p-unit").value,
+            description: document.getElementById("p-desc").value.trim(),
+            in_stock: document.getElementById("p-stock").checked,
+            image_url: imageUrl
+          };
+
+          if (editingId) {
+            const { error } = await db.from("products").update(payload).eq("id", editingId);
+            if (error) throw error;
+            setFormStatus("Product updated!");
+          } else {
+            const { error } = await db.from("products").insert([payload]);
+            if (error) throw error;
+            setFormStatus("Product published to live shop!");
+          }
+
+          resetForm();
+          loadAdminProducts();
+        } catch (err) {
+          setFormStatus("Error: " + err.message, true);
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      checkSession();
+    }
+  </script>
+</body>
+</html>
