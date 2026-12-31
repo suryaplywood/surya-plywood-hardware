@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Work Gallery — Surya Plywood & Hardware</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #f8f6f2;
+      --card: #ffffff;
+      --dark: #1c1917;
+      --dark-soft: #292524;
+      --text: #1c1917;
+      --muted: #57534e;
+      --border: #e7e5e4;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: #fef3c7;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--dark);
+      color: #fafaf9;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fafaf9;
+    }
+
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-mark-fallback {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      display: none;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #a8a29e;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--dark-soft);
+      color: #fafaf9;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .nav-btn:hover {
+      opacity: 0.92;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1c1917 0%, #292524 65%, #442812 100%);
+      color: #fafaf9;
+      padding: 32px 16px 36px;
+    }
+
+    .hero-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(254, 243, 199, 0.14);
+      color: #fde68a;
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: #d6d3d1;
+      font-size: 0.95rem;
+      max-width: 600px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-amber {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-amber:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-wa {
+      background: var(--wa);
+      color: #ffffff;
+    }
+
+    .btn-wa:hover {
+      background: var(--wa-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    /* Admin Upload Panel (Visible only when Shop Owner is logged in) */
+    .admin-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(180, 83, 9, 0.08);
+    }
+
+    .admin-panel.visible {
+      display: block;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-header h2 {
+      font-size: 1.08rem;
+      color: var(--dark);
+    }
+
+    .admin-badge {
+      font-size: 0.76rem;
+      color: var(--green);
+      background: var(--green-bg);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .preview-wrap {
+      display: none;
+      margin-bottom: 12px;
+    }
+
+    .preview-wrap.visible {
+      display: block;
+    }
+
+    .preview-wrap img {
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .status-msg.ok {
+      color: var(--green);
+    }
+
+    .status-msg.err {
+      color: var(--red);
+    }
+
+    /* Filter Bar */
+    .category-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+    }
+
+    .cat-pill {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .cat-pill.active {
+      background: var(--dark);
+      color: #ffffff;
+      border-color: var(--dark);
+    }
+
+    .results-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .photo-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .photo-card:hover {
+      box-shadow: 0 12px 26px rgba(28, 25, 23, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .photo-media {
+      aspect-ratio: 4 / 3;
+      background: #ece7df;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .photo-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .photo-card:hover .photo-media img {
+      transform: scale(1.03);
+    }
+
+    .photo-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .photo-cat {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .photo-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      cursor: pointer;
+    }
+
+    .photo-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      flex: 1;
+    }
+
+    .photo-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f5f5f4;
+    }
+
+    .photo-date {
+      font-size: 0.76rem;
+      color: #78716c;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 16px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+    }
+
+    /* Footer */
+    .shop-footer {
+      background: var(--dark);
+      color: #d6d3d1;
+      padding: 36px 16px;
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .footer-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .footer-inner h3 {
+      color: #ffffff;
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .footer-brand h3 {
+      margin-bottom: 0;
+    }
+
+    .footer-inner p {
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .footer-bottom {
+      max-width: 1120px;
+      margin: 24px auto 0;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: #a8a29e;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .admin-link {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 600;
+      background: none;
+      border: none;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal.small {
+      max-width: 400px;
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: #f5f5f4;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #1c1917;
+      margin-bottom: 14px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-logo-wrap" id="brand-logo-wrap">
+          <img
+            src="logo.png"
+            alt="Surya Plywood & Hardware Logo"
+            class="brand-logo"
+            onerror="document.getElementById('brand-logo-wrap').style.display='none'; document.getElementById('brand-fallback').style.display='grid';"
+          />
+        </div>
+        <div class="brand-mark-fallback" id="brand-fallback">SP</div>
+        <div>
+          <div class="brand-name" id="nav-shop-name">Surya Plywood & Hardware</div>
+          <div class="brand-sub">Work Gallery & Showroom Photos</div>
+        </div>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-btn primary" href="index.html">← Product Catalog</a>
+        <a class="nav-btn" id="nav-call" href="#">Call</a>
+        <a class="nav-btn" id="nav-map" href="#" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <span class="hero-pill">Real Projects · Genuine Material</span>
+        <h1>Our Work & Showroom Gallery</h1>
+        <p>Explore completed woodwork, modular kitchens, wardrobes, door fittings, and ready stock from Surya Plywood & Hardware.</p>
+      </div>
+      <a class="btn btn-wa" id="hero-wa" href="#" target="_blank" rel="noopener">WhatsApp for Similar Work</a>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Shop Owner Upload Panel (automatically shown when signed in) -->
+    <section class="admin-panel" id="admin-panel">
+      <div class="admin-header">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h2>Upload New Work Photo</h2>
+          <span class="admin-badge" id="admin-email-label">Shop Owner</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a class="btn btn-outline" href="admin.html" style="padding: 6px 12px; font-size: 0.8rem;">Products Admin</a>
+          <button type="button" class="btn btn-outline" id="logout-btn" style="padding: 6px 12px; font-size: 0.8rem;">Logout</button>
+        </div>
+      </div>
+
+      <form id="upload-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="photo-file">Select or Take Photo *</label>
+            <input type="file" id="photo-file" accept="image/*" required />
+          </div>
+          <div class="field">
+            <label for="photo-title">Work Title *</label>
+            <input type="text" id="photo-title" placeholder="e.g. Teak Finish Modular Kitchen" required />
+          </div>
+          <div class="field">
+            <label for="photo-category">Category *</label>
+            <select id="photo-category" required>
+              <option value="Modular Kitchen">Modular Kitchen</option>
+              <option value="Wardrobe & Furniture">Wardrobe & Furniture</option>
+              <option value="Doors & Hardware">Doors & Hardware</option>
+              <option value="Plywood & Laminates">Plywood & Laminates</option>
+              <option value="Showroom">Showroom</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="preview-wrap" id="photo-preview-wrap">
+          <img id="photo-preview" alt="Selected photo preview" />
+        </div>
+
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="photo-desc">Short Description (Optional)</label>
+          <textarea id="photo-desc" rows="2" placeholder="e.g. 19mm BWP marine plywood with matte walnut laminate and soft-close hinges."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-amber" id="upload-btn">Upload Photo to Gallery</button>
+        <div class="status-msg" id="upload-status"></div>
+      </form>
+    </section>
+
+    <!-- Public Gallery Filters & Grid -->
+    <div class="category-bar" id="category-bar"></div>
+    <div class="results-meta" id="results-meta">Loading gallery photos...</div>
+    <section class="gallery-grid" id="gallery-grid"></section>
+  </main>
+
+  <footer class="shop-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">
+          <img
+            src="logo.png"
+            alt="Surya Plywood & Hardware Logo"
+            class="footer-logo"
+            onerror="this.style.display='none'"
+          />
+          <h3 id="footer-name">Surya Plywood & Hardware</h3>
+        </div>
+        <p id="footer-tagline"></p>
+      </div>
+      <div>
+        <h3>Shop Address & Timings</h3>
+        <p id="footer-address"></p>
+        <p id="footer-timings"></p>
+      </div>
+      <div>
+        <h3>Contact Before Visiting</h3>
+        <p id="footer-phone"></p>
+        <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+          <a class="btn btn-wa" id="footer-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn btn-amber" id="footer-map" href="#" target="_blank" rel="noopener">Google Maps</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Surya Plywood & Hardware</span>
+      <div class="footer-links">
+        <a class="admin-link" href="index.html">Product Catalog</a>
+        <button type="button" class="admin-link" id="open-login-link">Owner Upload Login →</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Photo Lightbox Modal -->
+  <div class="modal-backdrop" id="lightbox-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="photo-cat" id="lightbox-cat"></div>
+          <h2 id="lightbox-title" style="font-size: 1.15rem;"></h2>
+        </div>
+        <button type="button" class="modal-close" id="close-lightbox">×</button>
+      </div>
+      <img class="lightbox-img" id="lightbox-img" alt="" />
+      <p id="lightbox-desc" style="color: var(--muted); font-size: 0.92rem; margin-bottom: 16px;"></p>
+      <a class="btn btn-wa" id="lightbox-wa" href="#" target="_blank" rel="noopener" style="width: 100%;">
+        Ask About Similar Material / Work on WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <!-- Owner Login Modal -->
+  <div class="modal-backdrop" id="login-modal">
+    <div class="modal small">
+      <div class="modal-header">
+        <h2 style="font-size: 1.12rem;">Shop Owner Upload Login</h2>
+        <button type="button" class="modal-close" id="close-login">×</button>
+      </div>
+      <form id="login-form">
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="login-email">Admin Email</label>
+          <input type="email" id="login-email" required placeholder="uncle@example.com" />
+        </div>
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn btn-amber" id="login-btn" style="width: 100%;">Sign In to Upload</button>
+        <div class="status-msg err" id="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const cfg = window.SHOP_CONFIG || {};
+    const GALLERY_CATEGORIES = [
+      "All",
+      "Modular Kitchen",
+      "Wardrobe & Furniture",
+      "Doors & Hardware",
+      "Plywood & Laminates",
+      "Showroom"
+    ];
+
+    const db =
+      cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase
+        ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+        : null;
+
+    let allPhotos = [];
+    let selectedCategory = "All";
+    let currentUser = null;
+
+    function makeWhatsAppLink(message) {
+      const num = (cfg.whatsapp || "").replace(/\D/g, "");
+      return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
+    }
+
+    function initShopBranding() {
+      const name = cfg.shopName || "Surya Plywood & Hardware";
+      document.title = `Work Gallery — ${name}`;
+      document.getElementById("nav-shop-name").textContent = name;
+      document.getElementById("footer-name").textContent = name;
+      document.getElementById("footer-tagline").textContent = cfg.tagline || "";
+      document.getElementById("footer-address").textContent = cfg.address || "";
+      document.getElementById("footer-timings").textContent = cfg.timings || "";
+      document.getElementById("footer-phone").textContent = cfg.phone ? `Phone: ${cfg.phone}` : "";
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      const telHref = `tel:${cfg.phone || ""}`;
+      const generalWa = makeWhatsAppLink(
+        `Hello ${name}, I saw your Work Gallery online and would like to ask about materials and pricing.`
+      );
+
+      document.getElementById("nav-call").href = telHref;
+      document.getElementById("nav-map").href = cfg.mapsUrl || "#";
+      document.getElementById("footer-map").href = cfg.mapsUrl || "#";
+      document.getElementById("hero-wa").href = generalWa;
+      document.getElementById("footer-wa").href = generalWa;
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("category-bar");
+      bar.innerHTML = "";
+      GALLERY_CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-pill ${selectedCategory === cat ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderGallery();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function openLightbox(photo) {
+      document.getElementById("lightbox-cat").textContent = photo.category || "Work";
+      document.getElementById("lightbox-title").textContent = photo.title || "Work Photo";
+      document.getElementById("lightbox-img").src = photo.image_url;
+      document.getElementById("lightbox-img").alt = photo.title || "Work Photo";
+      document.getElementById("lightbox-desc").textContent =
+        photo.description || "Visit Surya Plywood & Hardware to inspect materials and finishes in person.";
+      document.getElementById("lightbox-wa").href = makeWhatsAppLink(
+        `Hello ${cfg.shopName || "Surya Plywood & Hardware"}, I liked "${photo.title}" (${photo.category}) in your Work Gallery. Please share material details and rates.`
+      );
+      document.getElementById("lightbox-modal").classList.add("open");
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById("gallery-grid");
+      const meta = document.getElementById("results-meta");
+      grid.innerHTML = "";
+
+      const filtered = allPhotos.filter(
+        (p) => selectedCategory === "All" || p.category === selectedCategory
+      );
+
+      meta.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "photo" : "photos"}`;
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = currentUser
+          ? "No photos in this category yet. Use the upload box above to add your first work photo!"
+          : "Work photos are being updated. Check back soon or contact us on WhatsApp!";
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((photo) => {
+        const card = document.createElement("article");
+        card.className = "photo-card";
+
+        const media = document.createElement("div");
+        media.className = "photo-media";
+        media.addEventListener("click", () => openLightbox(photo));
+
+        const img = document.createElement("img");
+        img.src = photo.image_url;
+        img.alt = photo.title || "Work photo";
+        img.loading = "lazy";
+        media.appendChild(img);
+
+        const body = document.createElement("div");
+        body.className = "photo-body";
+
+        const cat = document.createElement("div");
+        cat.className = "photo-cat";
+        cat.textContent = photo.category || "Showroom";
+
+        const title = document.createElement("h3");
+        title.className = "photo-title";
+        title.textContent = photo.title;
+        title.addEventListener("click", () => openLightbox(photo));
+
+        const desc = document.createElement("p");
+        desc.className = "photo-desc";
+        desc.textContent = photo.description || "";
+
+        const footer = document.createElement("div");
+        footer.className = "photo-footer";
+
+        const dateEl = document.createElement("span");
+        dateEl.className = "photo-date";
+        dateEl.textContent = photo.created_at
+          ? new Date(photo.created_at).toLocaleDateString("en-IN", {
+              day: "numeric",
+              month: "short",
+              year: "numeric"
+            })
+          : "";
+        footer.appendChild(dateEl);
+
+        if (currentUser) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "btn btn-danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () => deletePhoto(photo));
+          footer.appendChild(delBtn);
+        } else {
+          const viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.className = "btn btn-outline";
+          viewBtn.style.padding = "5px 10px";
+          viewBtn.style.fontSize = "0.78rem";
+          viewBtn.textContent = "View Full";
+          viewBtn.addEventListener("click", () => openLightbox(photo));
+          footer.appendChild(viewBtn);
+        }
+
+        body.append(cat, title, desc, footer);
+        card.append(media, body);
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadGallery() {
+      if (!db) {
+        document.getElementById("results-meta").textContent =
+          "Supabase is not configured in config.js.";
+        return;
+      }
+
+      try {
+        const { data, error } = await db
+          .from("gallery_photos")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        allPhotos = data || [];
+        renderGallery();
+      } catch (err) {
+        document.getElementById("results-meta").textContent =
+          "Could not load gallery yet. Make sure the gallery_photos SQL table was created in Supabase.";
+        console.error(err);
+      }
+    }
+
+    // Resize & compress phone camera photos so they load fast for customers
+    function compressImage(file, maxWidth = 1400, quality = 0.82) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            canvas.toBlob(
+              (blob) => resolve(blob || file),
+              "image/jpeg",
+              quality
+            );
+          };
+          img.onerror = () => resolve(file);
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => resolve(file);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateAuthUI(user) {
+      currentUser = user || null;
+      const panel = document.getElementById("admin-panel");
+      const loginLink = document.getElementById("open-login-link");
+
+      if (currentUser) {
+        panel.classList.add("visible");
+        document.getElementById("admin-email-label").textContent = currentUser.email;
+        loginLink.style.display = "none";
+      } else {
+        panel.classList.remove("visible");
+        loginLink.style.display = "inline";
+      }
+      renderGallery();
+    }
+
+    async function checkSession() {
+      if (!db) return;
+      const { data } = await db.auth.getSession();
+      updateAuthUI(data?.session?.user || null);
+    }
+
+    async function deletePhoto(photo) {
+      if (!db || !currentUser) return;
+      if (!confirm(`Delete "${photo.title}" from the gallery?`)) return;
+
+      try {
+        const { error: dbErr } = await db
+          .from("gallery_photos")
+          .delete()
+          .eq("id", photo.id);
+
+        if (dbErr) throw dbErr;
+
+        if (photo.storage_path) {
+          await db.storage.from("product-images").remove([photo.storage_path]);
+        }
+
+        allPhotos = allPhotos.filter((p) => p.id !== photo.id);
+        renderGallery();
+      } catch (err) {
+        alert("Delete failed: " + (err.message || "Check admin permissions."));
+      }
+    }
+
+    // Live image preview when picking a photo
+    document.getElementById("photo-file").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const wrap = document.getElementById("photo-preview-wrap");
+      const img = document.getElementById("photo-preview");
+      if (file) {
+        img.src = URL.createObjectURL(file);
+        wrap.classList.add("visible");
+      } else {
+        wrap.classList.remove("visible");
+      }
+    });
+
+    // Handle photo upload
+    document.getElementById("upload-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db || !currentUser) return;
+
+      const fileInput = document.getElementById("photo-file");
+      const file = fileInput.files[0];
+      const title = document.getElementById("photo-title").value.trim();
+      const category = document.getElementById("photo-category").value;
+      const description = document.getElementById("photo-desc").value.trim();
+      const btn = document.getElementById("upload-btn");
+      const status = document.getElementById("upload-status");
+
+      if (!file || !title) return;
+
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      status.className = "status-msg";
+      status.textContent = "Optimizing and uploading photo...";
+
+      try {
+        const compressed = await compressImage(file);
+        const storagePath = `gallery/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+        const { error: uploadErr } = await db.storage
+          .from("product-images")
+          .upload(storagePath, compressed, { contentType: "image/jpeg", upsert: false });
+
+        if (uploadErr) throw uploadErr;
+
+        const { data: urlData } = db.storage
+          .from("product-images")
+          .getPublicUrl(storagePath);
+
+        const { error: insertErr } = await db.from("gallery_photos").insert([
+          {
+            title,
+            category,
+            description,
+            image_url: urlData.publicUrl,
+            storage_path: storagePath
+          }
+        ]);
+
+        if (insertErr) throw insertErr;
+
+        document.getElementById("upload-form").reset();
+        document.getElementById("photo-preview-wrap").classList.remove("visible");
+        status.className = "status-msg ok";
+        status.textContent = "Photo uploaded to Work Gallery!";
+        await loadGallery();
+      } catch (err) {
+        status.className = "status-msg err";
+        status.textContent = "Upload failed: " + (err.message || "Please check your login and SQL policies.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload Photo to Gallery";
+      }
+    });
+
+    // Owner login inside Gallery page
+    document.getElementById("open-login-link").addEventListener("click", () => {
+      document.getElementById("login-error").textContent = "";
+      document.getElementById("login-modal").classList.add("open");
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!db) return;
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+      const btn = document.getElementById("login-btn");
+      const errEl = document.getElementById("login-error");
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      errEl.textContent = "";
+
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = "Sign In to Upload";
+
+      if (error) {
+        errEl.textContent = error.message;
+        return;
+      }
+
+      document.getElementById("login-form").reset();
+      document.getElementById("login-modal").classList.remove("open");
+      updateAuthUI(data.user);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (!db) return;
+      await db.auth.signOut();
+      updateAuthUI(null);
+    });
+
+    // Close modals
+    document.getElementById("close-lightbox").addEventListener("click", () => {
+      document.getElementById("lightbox-modal").classList.remove("open");
+    });
+
+    document.getElementById("close-login").addEventListener("click", () => {
+      document.getElementById("login-modal").classList.remove("open");
+    });
+
+    ["lightbox-modal", "login-modal"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        if (e.target.id === id) e.target.classList.remove("open");
+      });
+    });
+
+    initShopBranding();
+    renderCategories();
+    checkSession().then(loadGallery);
+  </script>
+</body>
+</html>
